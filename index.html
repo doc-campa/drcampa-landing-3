@@ -3487,6 +3487,24 @@ body.js-ready section.testimonials.fx-in .test-badge:nth-child(3) .tb-stars { an
 }
 :root[data-theme="light"] .bk-body{ background:#FFFFFF; }
 :root[data-theme="light"] .bk-state{ color:#5A6172; }
+/* Desktop: stessa visualizzazione di landing.domenicocampa.it. Niente barra
+   sopra/sotto, X fuori dal riquadro, calendario a 1200x1060 ridotto in scala
+   (vedi bookingFit) cosi' si vede tutto senza scroll. Mobile invariato. */
+@media (min-width:761px){
+  .bk-modal{ padding:24px; }
+  .bk-modal .bk-card{
+    max-width:none; background:#FFFFFF; border:0; border-radius:12px;
+    overflow:visible; transform:none; box-shadow:0 24px 80px rgba(19,36,44,.35);
+  }
+  .bk-modal .bk-head{ position:fixed; top:18px; right:18px; z-index:2; padding:0; border:0; background:none; }
+  .bk-modal .bk-title{ display:none; }
+  .bk-modal .bk-head .bk-close{ border:0; background:none; color:#FFFFFF; }
+  .bk-modal .bk-head .bk-close svg{ width:22px; height:22px; }
+  .bk-modal .bk-foot{ display:none; }
+  .bk-modal .bk-body{ border-radius:12px; overflow:hidden; background:#FFFFFF; }
+  .bk-modal .bk-body iframe{ inset:auto; top:0; left:0; transform-origin:0 0; }
+  .bk-modal .bk-state{ color:#5A6172; }
+}
 
 </style>
 </head>
@@ -5024,6 +5042,26 @@ function initBookingModal(){
   var stateEl = modal.querySelector('[data-bk-state]');
   var frame = null, lastFocus = null, openOrigin = null;
 
+  /* Desktop: il calendario (circa 1200x1060) viene ridotto in proporzione
+     per stare tutto nello schermo, come su landing.domenicocampa.it. */
+  function bookingFit(){
+    var desk = window.innerWidth > 760;
+    if(!desk){
+      card.style.width = ''; card.style.height = '';
+      if(frame){ frame.style.width = ''; frame.style.height = ''; frame.style.transform = ''; }
+      return;
+    }
+    var W = 1200, H = 1060;
+    var s = Math.min(1, (window.innerHeight - 48) / H, (window.innerWidth - 120) / W);
+    card.style.width = Math.floor(W * s) + 'px';
+    card.style.height = Math.floor(H * s) + 'px';
+    if(frame){
+      frame.style.width = W + 'px'; frame.style.height = H + 'px';
+      frame.style.transform = 'scale(' + s + ')';
+    }
+  }
+  window.addEventListener('resize', bookingFit);
+
   function buildUrl(href){
     var u = new URL(href, location.href);
     if(BOOKING_PASS_UTM && typeof crmAttrib === 'function'){
@@ -5054,6 +5092,7 @@ function initBookingModal(){
     frame.addEventListener('load', function(){ stateEl.hidden = true; });
     frame.src = u.href;
     bodyEl.appendChild(frame);
+    bookingFit();
 
     modal.classList.add('is-open');
     document.body.style.overflow = 'hidden';
